@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useFetcher } from "react-router";
-import { describeNoteDraft, type NoteDraft } from "~/modules/lesson-notes";
+import { describeNoteDraft } from "~/modules/lesson-notes";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
+import { CharacterCount, LessonPanel } from "~/components/lesson-panel";
 import { Textarea } from "~/components/ui/textarea";
 import { NotebookPen, Lock } from "lucide-react";
-import { cn, formatRelativeTime } from "~/lib/utils";
+import { formatRelativeTime } from "~/lib/utils";
 import type { LessonPageData } from "~/modules/lesson-page/index.server";
 
 export function LessonNote({
@@ -20,65 +20,40 @@ export function LessonNote({
   const draft = describeNoteDraft(body, note?.body ?? null);
 
   return (
-    <Card className="mb-8">
-      <CardContent className="p-6">
-        <LessonNoteHeader />
-
-        <fetcher.Form method="post" className="space-y-2">
-          <input type="hidden" name="intent" value="save-note" />
-          <Textarea
-            name="body"
-            rows={4}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder="Jot down what you want to remember from this lesson..."
-            aria-label="Your notes"
-            className="resize-y"
-          />
-          <div className="flex items-center gap-3">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isSaving || !draft.canSave}
-            >
-              {isSaving ? "Saving..." : "Save note"}
-            </Button>
-            <NoteStatus
-              error={error}
-              unsaved={draft.unsaved}
-              updatedAt={note?.updatedAt}
-            />
-            <NoteLength draft={draft} />
-          </div>
-        </fetcher.Form>
-      </CardContent>
-    </Card>
-  );
-}
-
-function LessonNoteHeader() {
-  return (
-    <div className="mb-4 flex items-center gap-2">
-      <NotebookPen className="size-5 text-primary" />
-      <h2 className="text-xl font-semibold">Your notes</h2>
-      <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-        <Lock className="size-3" />
-        Only you can see these
-      </span>
-    </div>
-  );
-}
-
-function NoteLength({ draft }: { draft: NoteDraft }) {
-  return (
-    <span
-      className={cn(
-        "ml-auto text-xs",
-        draft.tooLong ? "text-destructive" : "text-muted-foreground"
-      )}
+    <LessonPanel
+      icon={NotebookPen}
+      title="Your notes"
+      aside={
+        <>
+          <Lock className="size-3" />
+          Only you can see these
+        </>
+      }
     >
-      {draft.length} / {draft.max}
-    </span>
+      <fetcher.Form method="post" className="space-y-2">
+        <input type="hidden" name="intent" value="save-note" />
+        <Textarea
+          name="body"
+          rows={4}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          placeholder="Jot down what you want to remember from this lesson..."
+          aria-label="Your notes"
+          className="resize-y"
+        />
+        <div className="flex items-center gap-3">
+          <Button type="submit" size="sm" disabled={isSaving || !draft.canSave}>
+            {isSaving ? "Saving..." : "Save note"}
+          </Button>
+          <NoteStatus
+            error={error}
+            unsaved={draft.unsaved}
+            updatedAt={note?.updatedAt}
+          />
+          <CharacterCount length={draft.length} max={draft.max} />
+        </div>
+      </fetcher.Form>
+    </LessonPanel>
   );
 }
 
