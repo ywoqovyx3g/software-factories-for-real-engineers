@@ -45,4 +45,17 @@ describe("describeNoteDraft", () => {
     expect(draft.tooLong).toBe(true);
     expect(draft.canSave).toBe(false);
   });
+
+  it("treats a draft as saved when it differs only by the whitespace the server trims", () => {
+    const draft = describeNoteDraft("saved note\n", "saved note");
+    expect(draft.unsaved).toBe(false);
+    expect(draft.canSave).toBe(false);
+  });
+
+  it("counts the length the server will store, without surrounding whitespace", () => {
+    const draft = describeNoteDraft(`  ${"a".repeat(MAX_NOTE_LENGTH)}  `, null);
+    expect(draft.length).toBe(MAX_NOTE_LENGTH);
+    expect(draft.tooLong).toBe(false);
+    expect(draft.canSave).toBe(true);
+  });
 });
